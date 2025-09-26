@@ -19,13 +19,7 @@ export default function Page() {
   const startIndex = (currentPage - 1) * pageSize;
   const currentItems = posts.slice(startIndex, startIndex + pageSize);
 
-  // ชุดเลขหน้าแบบแบ่งส่วน
-  const pagesPerPart = 10;
-  const totalParts = Math.ceil(totalPages / pagesPerPart);
-  const currentPart = Math.ceil(currentPage / pagesPerPart);
-  const startPage = (currentPart - 1) * pagesPerPart + 1;
-  const endPage = Math.min(startPage + pagesPerPart - 1, totalPages);
-  const pageButtons = Array.from({ length: endPage - startPage + 1 }, (_, i) => startPage + i);
+  // ไม่ต้องเตรียมทุกหมายเลขหน้า เพื่อ UI แบบ First/Current/Last + เพื่อนบ้าน
 
   const cards = useMemo(
     () =>
@@ -70,9 +64,13 @@ export default function Page() {
   );
 
   // Intro animation with GSAP
+  type GSAPBasic = {
+    set: (targets: Element | Element[] | NodeListOf<Element>, vars: Record<string, unknown>) => void;
+    to: (targets: Element | Element[] | NodeListOf<Element>, vars: Record<string, unknown>) => void;
+  };
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const gsap = (window as any).gsap;
+    const gsap = (window as unknown as { gsap?: GSAPBasic }).gsap;
     if (!gsap) return;
     const els = Array.from(document.querySelectorAll<HTMLElement>(".card-post"));
     if (els.length === 0) return;
@@ -197,4 +195,3 @@ export default function Page() {
     </div>
   );
 }
-

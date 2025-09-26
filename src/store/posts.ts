@@ -98,8 +98,9 @@ export const usePosts = create<State>((set, get) => ({
         body: loremize(p.body, 0.7),
       }));
       set({ posts: transformed, loadingPosts: false });
-    } catch (e: any) {
-      set({ errorPosts: e?.message ?? "Unknown error", loadingPosts: false });
+    } catch (e: unknown) {
+      const message = e instanceof Error ? e.message : "Unknown error";
+      set({ errorPosts: message, loadingPosts: false });
     }
   },
 
@@ -125,11 +126,12 @@ export const usePosts = create<State>((set, get) => ({
         commentsByPostId: { ...get().commentsByPostId, [postId]: data },
         loadingComments: { ...get().loadingComments, [postId]: false },
       });
-    } catch (e: any) {
+    } catch (e: unknown) {
+      const message = e instanceof Error ? e.message : "Unknown error";
       set({
         errorComments: {
           ...get().errorComments,
-          [postId]: e?.message ?? "Unknown error",
+          [postId]: message,
         },
         loadingComments: { ...get().loadingComments, [postId]: false },
       });
